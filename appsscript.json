@@ -19,6 +19,14 @@
     "https://public.api.bsky.app/xrpc/",
     "https://api.gumroad.com/v2/",
     "https://oauth2.googleapis.com/token",
-    "https://youtubeanalytics.googleapis.com/v2/"
+    "https://youtubeanalytics.googleapis.com/v2/",
+    "https://www.googleapis.com/webmasters/v3/",
+    "https://analyticsdata.googleapis.com/v1beta/",
+    "https://open.tiktokapis.com/v2/",
+    "https://discord.com/api/v10/",
+    "https://id.twitch.tv/oauth2/",
+    "https://api.twitch.tv/helix/",
+    "https://*.api.mailchimp.com/3.0/",
+    "https://googleads.googleapis.com/"
   ]
 }

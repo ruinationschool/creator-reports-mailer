@@ -13,7 +13,7 @@ A private, self-hosted Google Apps Script template for indie creators. Get recur
 
 Actual payout receipts, historical itch.io monthly earnings, and traffic referrers are **not** magically available through these endpoints. Steam Traffic Breakdown and itch.io [Analytics](https://itch.io/dashboard/analytics) are useful manual sources. BOOTH payouts can be read from the shop's payout notice email, or the [sales portal](https://manage.booth.pm/sales); BOOTH, Patreon, DuskPlay and Unity Asset Store do not have integrations in this template. No Gmail inbox read permission is requested.
 
-## Setup (v0.4 beta)
+## Setup (v0.5 beta)
 
 1. Create a new **private** Apps Script project at https://script.google.com/home. Do not use the template as a publicly deployed web app. In the editor, replace the default Code.gs with the contents of this repository's Code.gs. Create an additional script file named SocialPlatforms.gs and paste the matching file from this repository. Create another script file named `RevenuePlatforms.gs` for optional Gumroad and YouTube revenue reports.
 2. In Project Settings enable **Show appsscript.json manifest file in editor** and replace its contents with the included appsscript.json. Save.
@@ -97,3 +97,31 @@ Gumroad uses the official aggregate sales summary and payout endpoints, with no 
 With Node.js, run `node test.js` in this repository. No real network calls or credentials are needed. The Apps Script platform itself is exercised by the individual live test functions above.
 
 Unofficial community template, not affiliated with Valve, Meta, Google or itch.io.
+
+
+## Optional discovery, community and paid-ad reports (v0.5)
+
+Create a script file named **DiscoveryPlatforms.gs** and paste the matching source. Use Script Properties only. Each source is disabled until all required settings are supplied. Run `testDiscoveryReports` for a clearly labeled real-data test, then `installDiscoveryReports` to schedule day 25, 11:00–12:00. No new privileges or ad spend are enabled by installing the file. Test with your own account before relying on it.
+
+| Source | Script Properties | Metrics / how to enable |
+|---|---|---|
+| Google Search Console | `DISCOVERY_GOOGLE_CLIENT_ID`, `DISCOVERY_GOOGLE_CLIENT_SECRET`, `DISCOVERY_GOOGLE_REFRESH_TOKEN`, `GSC_PROPERTIES` (comma-separated exact siteUrl values; including platform properties) | Top 10 actual queries and pages/posts, top 3 countries by clicks, clicks/impressions/CTR; [Search Console](https://search.google.com/search-console), [enable API](https://console.cloud.google.com/apis/library/searchconsole.googleapis.com), [OAuth credentials](https://console.cloud.google.com/apis/credentials), [API reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query). Use `webmasters.readonly`. Verify your own property first. |
+| Google Analytics 4 | same DISCOVERY_GOOGLE credentials with `analytics.readonly`, `GA4_PROPERTY_ID`, optional `GA4_TIMEZONE` | Top 10 session source/medium, engaged sessions, configured key events. [GA4 Data API](https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com). Only your verified own website/property, not Steam's store. |
+| TikTok | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN` | Profile and public-video stats for previous month's posts, cumulative at retrieval. [Developer portal](https://developers.tiktok.com/apps/), [Display API](https://developers.tiktok.com/doc/display-api-get-started); own app approval and consent for user.info.basic, user.info.stats, video.list; refresh tokens may rotate. |
+| Discord | `DISCORD_GUILD_ID`, `DISCORD_BOT_TOKEN` | Approximate member/online snapshot for your server; no member or message collection. [Developer portal](https://discord.com/developers/applications), [Guild API](https://docs.discord.com/developers/resources/guild#get-guild). Invite your own bot with minimal permissions; no administrator or message-content access needed. |
+| Twitch | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_REFRESH_TOKEN`, `TWITCH_BROADCASTER_ID` | Own current follower count. [Developer console](https://dev.twitch.tv/console/apps), [OAuth](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/), [channel reports](https://dev.twitch.tv/docs/api/reference/channels#get-channel-followers). Authorize the broadcaster, moderator:read:followers scope. No user identities in report. |
+| Newsletter (Mailchimp) | `MAILCHIMP_API_KEY` | Campaigns sent in previous UTC month, sends, open/click rates and unique clicks as of retrieval. [API keys](https://mailchimp.com/help/about-api-keys/), [reports](https://mailchimp.com/developer/marketing/api/reports/list). API key is broadly scoped; script uses only GET aggregate reports. |
+| Meta Ads | `META_ADS_ACCOUNT_ID`, `META_ADS_ACCESS_TOKEN`, optional `META_ADS_API_VERSION` (v27.0), `META_ADS_TIMEZONE` | Campaign spend, impressions, link clicks, CTR and CPC. [Meta Apps](https://developers.facebook.com/apps/), [Ads Insights](https://developers.facebook.com/docs/marketing-api/insights/), use ads_read on own ad account; no ad-management permissions required. |
+| Google Ads | `GOOGLE_ADS_CUSTOMER_ID`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`, optional `GOOGLE_ADS_API_VERSION` (v26), `GOOGLE_ADS_TIMEZONE`, `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `GOOGLE_ADS_DEVELOPER_TOKEN` if needed by your access model | Campaign spend, impressions, clicks, CTR, CPC and configured conversion metrics. [API access setup](https://developers.google.com/google-ads/api/docs/api-policy/developer-token), [OAuth](https://developers.google.com/google-ads/api/docs/oauth/overview), [reporting](https://developers.google.com/google-ads/api/docs/reporting/overview). OAuth adwords scope grants broader capability to the authorized app, but this module only runs read-only GAQL reports; no ad creation or budget changes. |
+
+Do not use a token issued to a mismatched account. OAuth refresh tokens must be stored privately; obtain them through authorized offline access of your own application, with only required scopes. Google OAuth apps in testing may have short-lived refresh tokens. Set account time zones to match reporting portals. No source infers sales from clicks, or Steam wishlists from a configured ad conversion. Google Search Console suppresses some queries; absent rows are not necessarily zero. Distinguish snapshots, cumulative metrics on cohorts, and previous-calendar-month metrics.
+
+### Sources without a supported automatic integration
+
+- Reddit commercial API use requires explicit approval/contract: [policy](https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data). No API or scraping workaround is included. Use permitted own analytics and tagged links.
+- For Facebook game groups, game forums, creator outreach, podcasts, newsletters outside Mailchimp, or curated lists, use individual campaign links tagged with UTM parameters, where permitted. Do not scrape groups or collect member identities.
+- [Steam UTM Analytics](https://partner.steamgames.com/doc/marketing/utm_analytics) tracks visits and certain conversions for tagged store links, subject to attribution and login limitations. Use unique utm_source, utm_medium, utm_campaign and distinguish paid vs organic. Compare tracked wishlists and purchases, not just clicks. The Financial API does not provide all these marketing reports.
+- Pixiv, DLsite and BOOTH: use official creator dashboards, exports or payout e-mails when permitted. This template does not claim unsupported private analytics APIs.
+- Paid marketing cost must be tracked separately from store revenue, and results must use a compatible attribution window. No automatic ad purchases or posts.
+- Run `node test-discovery.js` for mock tests covering disabled defaults, report calculations, eight optional sources, scheduling and dedupe. Live connections require configured credentials.
+
