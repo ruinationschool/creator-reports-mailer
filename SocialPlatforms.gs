@@ -73,5 +73,5 @@ function sendMonthlyOptionalSocialReports(){socialRun_(false);}
 function installOptionalSocialReports(){
   if(!Object.values(socialEnabled_()).some(Boolean)){console.log('No optional platforms enabled; no trigger created.');return;}
   const tz=socialProp_('REPORT_TIMEZONE')||(typeof TZ!=='undefined'?TZ:'UTC');
-  if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='sendMonthlyOptionalSocialReports'))ScriptApp.newTrigger('sendMonthlyOptionalSocialReports').timeBased().onMonthDay(5).atHour(11).inTimezone(tz).create();
+  if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='sendMonthlyOptionalSocialReports'))ScriptApp.newTrigger('sendMonthlyOptionalSocialReports').timeBased().onMonthDay(25).atHour(11).inTimezone(tz).create();
 }

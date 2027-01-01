@@ -57,7 +57,24 @@ function revYouTube_(){
   const d=revFetch_('https://youtubeanalytics.googleapis.com/v2/reports',{ids:'channel=='+id,startDate:r.start,endDate:r.last,metrics:'estimatedRevenue,estimatedAdRevenue',currency:cur},{headers:{Authorization:'Bearer '+token.access_token}});
   const names=d.columnHeaders?.map(h=>h.name)||[],row=d.rows?.[0];
   const amount=k=>{const n=row?.[names.indexOf(k)];return typeof n==='number'&&Number.isFinite(n)?cur+' '+n.toFixed(2):'unavailable';};
-  return {month:r.month,body:['YouTube Analytics | '+r.month+' (Pacific time)','Estimated total revenue: '+amount('estimatedRevenue'),'Estimated ad revenue: '+amount('estimatedAdRevenue'),'Amounts may be revised and recent data can lag. No rows means unavailable, not proof of zero revenue. Not AdSense payout or bank receipt.','https://studio.youtube.com/'].join('\n')};
+  const countryLines=[];
+  try{
+    const amounts=new Map(),raw=[];let done=false;
+    for(let page=0;page<5;page++){
+      const c=revFetch_('https://youtubeanalytics.googleapis.com/v2/reports',{ids:'channel=='+id,startDate:r.start,endDate:r.last,dimensions:'country',metrics:'estimatedRevenue',currency:cur,sort:'-estimatedRevenue',maxResults:200,startIndex:1+page*200},{headers:{Authorization:'Bearer '+token.access_token}});
+      const h=c.columnHeaders?.map(x=>x.name)||[],ci=h.indexOf('country'),ri=h.indexOf('estimatedRevenue');
+      if(ci<0||ri<0)throw Error('Missing country or revenue columns.');
+      if(c.rows!==undefined&&!Array.isArray(c.rows))throw Error('Unexpected country rows.');
+      for(const row of c.rows||[]){const k=String(row[ci]||'').toUpperCase(),n=row[ri];if(!Number.isFinite(n))throw Error('Invalid country revenue.');if(amounts.has(k))throw Error('Duplicate country response.');amounts.set(k,n);raw.push([k,n]);}
+      if((c.rows||[]).length<200){done=true;break;}
+    }
+    if(!done)throw Error('Country breakdown incomplete.');
+    const ranked=raw.filter(([k,n])=>/^[A-Z]{2}$/.test(k)&&k!=='ZZ'&&n>0).sort((a,b)=>b[1]-a[1]);
+    countryLines.push('Top 3 identifiable countries by estimated revenue (reported rows):',...(ranked.length?ranked.slice(0,3).map(([k,n])=>k+': '+cur+' '+n.toFixed(2)):['No positive identifiable country revenue returned.']));
+    countryLines.push('All returned country revenue (including unknown/withheld codes if returned): '+(raw.length?raw.map(([k,n])=>revLabel_(k||'unknown')+' '+cur+' '+n.toFixed(2)).join('; '):'unavailable'),'Country totals can be suppressed or incomplete and may not equal overall estimated revenue; no geography inferred.');
+  }catch(_){countryLines.push('Country revenue unavailable.');}
+  return {month:r.month,body:['YouTube Analytics | '+r.month+' (Pacific time)','Estimated total revenue: '+amount('estimatedRevenue'),'Estimated ad revenue: '+amount('estimatedAdRevenue'),'',
+...countryLines,'','Amounts may be revised and recent data can lag. No rows means unavailable, not proof of zero revenue. Not AdSense payout or bank receipt.','https://studio.youtube.com/'].join('\n')};
 }
 function revRun_(test){
   const enabled=revEnabled_(),fetchers={gumroad:revGumroad_,youtubeRevenue:revYouTube_};
@@ -77,4 +94,4 @@ function revRun_(test){
 }
 function testOptionalRevenueReports(){revRun_(true);}
 function sendMonthlyOptionalRevenueReports(){revRun_(false);}
-function installOptionalRevenueReports(){if(!Object.values(revEnabled_()).some(Boolean)){console.log('No credentials: no revenue trigger created.');return;}const tz=revProp_('REPORT_TIMEZONE')||(typeof TZ!=='undefined'?TZ:'UTC');if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='sendMonthlyOptionalRevenueReports'))ScriptApp.newTrigger('sendMonthlyOptionalRevenueReports').timeBased().onMonthDay(7).atHour(11).inTimezone(tz).create();}
+function installOptionalRevenueReports(){if(!Object.values(revEnabled_()).some(Boolean)){console.log('No credentials: no revenue trigger created.');return;}const tz=revProp_('REPORT_TIMEZONE')||(typeof TZ!=='undefined'?TZ:'UTC');if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='sendMonthlyOptionalRevenueReports'))ScriptApp.newTrigger('sendMonthlyOptionalRevenueReports').timeBased().onMonthDay(25).atHour(11).inTimezone(tz).create();}

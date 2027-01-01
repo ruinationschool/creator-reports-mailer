@@ -13,13 +13,13 @@ A private, self-hosted Google Apps Script template for indie creators. Get recur
 
 Actual payout receipts, historical itch.io monthly earnings, and traffic referrers are **not** magically available through these endpoints. Steam Traffic Breakdown and itch.io [Analytics](https://itch.io/dashboard/analytics) are useful manual sources. BOOTH payouts can be read from the shop's payout notice email, or the [sales portal](https://manage.booth.pm/sales); BOOTH, Patreon, DuskPlay and Unity Asset Store do not have integrations in this template. No Gmail inbox read permission is requested.
 
-## Setup (v0.3 beta)
+## Setup (v0.4 beta)
 
 1. Create a new **private** Apps Script project at https://script.google.com/home. Do not use the template as a publicly deployed web app. In the editor, replace the default Code.gs with the contents of this repository's Code.gs. Create an additional script file named SocialPlatforms.gs and paste the matching file from this repository. Create another script file named `RevenuePlatforms.gs` for optional Gumroad and YouTube revenue reports.
 2. In Project Settings enable **Show appsscript.json manifest file in editor** and replace its contents with the included appsscript.json. Save.
 3. In Project Settings → Script Properties, add the settings below. Only configure platforms you actually use. Never commit keys in code or send them through chat.
 4. In the editor select and run each applicable test function (**testSteamReport**, **testFacebookReport**, **testItchReport**, **testXReport** only after enabling paid X API). When asked to authorize Google services, review the scopes. Check your email for a clearly labeled real-data test.
-5. Run **installMonthlyReports** once. It creates daily-window monthly triggers: Steam day 2, Facebook day 4, itch.io day 1, optional X day 3 at 11:00–12:00 in REPORT_TIMEZONE. Confirm the trigger list. The first itch test creates a baseline, so the next month shows snapshot changes. No computer needs to remain on.
+5. Run **installMonthlyReports** once. It creates daily-window monthly triggers: all enabled Steam, Facebook, itch.io and X reports on day 25 at 11:00–12:00 in REPORT_TIMEZONE. Confirm the trigger list. The first itch test creates a baseline; later reports show change between dated snapshots, not calendar-month totals. Existing users with scheduled triggers from earlier versions should edit their trigger dates to day 25 (installers intentionally avoid duplicates). No computer needs to remain on.
 6. To stop reports, delete the corresponding time trigger in Apps Script and revoke the platform key if no longer needed. To change a schedule, edit the trigger in Apps Script. To replace a key, update Script Properties; do not publish your configured project.
 
 | Script property | Value |
@@ -59,7 +59,7 @@ Only configure the features you actually use. Never commit keys, put API tokens 
 
 ## Optional promotion channels (v0.2)
 
-These sources have separate settings and a separate installer. Leave properties absent to skip them. After configuring a supported source, run `testOptionalSocialReports`, then `installOptionalSocialReports` to schedule day 5 at 11:00–12:00. Do not share credentials. No extra Google OAuth scopes are needed.
+These sources have separate settings and a separate installer. Leave properties absent to skip them. After configuring a supported source, run `testOptionalSocialReports`, then `installOptionalSocialReports` to schedule day 25 at 11:00–12:00. Do not share credentials. No extra Google OAuth scopes are needed.
 
 | Channel | Settings | Data |
 | --- | --- | --- |
@@ -74,12 +74,12 @@ Optional integrations have mock coverage only until you supply your own credenti
 
 ## Optional revenue integrations (v0.3)
 
-Configure only the sources you use. Run `testOptionalRevenueReports`, then `installOptionalRevenueReports` to schedule a report on day 7, after month-end reporting latency. No trigger or network call occurs when credentials are absent.
+Configure only the sources you use. Run `testOptionalRevenueReports`, then `installOptionalRevenueReports` to schedule a report on day 25, after month-end reporting latency. No trigger or network call occurs when credentials are absent.
 
 | Source | Settings | Report |
 | --- | --- | --- |
 | [Gumroad API](https://gumroad.com/api) | `GUMROAD_ACCESS_TOKEN` with read-only `view_sales` and `view_payouts` permissions | Gross sales, refunds, after-refund sales, per-product breakdown, payout records and status; cash and sales are distinct. |
-| [YouTube Analytics API](https://developers.google.com/youtube/analytics/reference/reports/query) | `YT_REVENUE_CLIENT_ID`, `YT_REVENUE_CLIENT_SECRET`, `YT_REVENUE_REFRESH_TOKEN`; optional `YT_REVENUE_CHANNEL_ID`, `YT_REVENUE_CURRENCY` (USD) | Prior calendar month's estimated total/ad revenue, not confirmed AdSense payments. Use OAuth with `https://www.googleapis.com/auth/yt-analytics-monetary.readonly` and offline access. Enable the YouTube Analytics API in your Google Cloud project; obtain your own refresh token via an approved OAuth flow. Do not share or commit credentials. |
+| [YouTube Analytics API](https://developers.google.com/youtube/analytics/reference/reports/query) | `YT_REVENUE_CLIENT_ID`, `YT_REVENUE_CLIENT_SECRET`, `YT_REVENUE_REFRESH_TOKEN`; optional `YT_REVENUE_CHANNEL_ID`, `YT_REVENUE_CURRENCY` (USD) | Prior calendar month's estimated total/ad revenue and top 3 countries by estimated revenue, not confirmed AdSense payments. Use OAuth with `https://www.googleapis.com/auth/yt-analytics-monetary.readonly` and offline access. Enable the YouTube Analytics API in your Google Cloud project; obtain your own refresh token via an approved OAuth flow. Do not share or commit credentials. |
 
 Gumroad uses the official aggregate sales summary and payout endpoints, with no customer email or bank destination data in the report. Sales after refunds are not cash received and do not subtract all deductions; completed payouts are platform status and scoped to records created in that reporting month. If a scope is missing, that section is unavailable. YouTube revenue requires a monetized channel and authorization from its owner; recent estimates may lag or change. Optional modules are mock-tested; live requests require your own token.
 

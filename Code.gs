@@ -194,7 +194,7 @@ function installMonthlyReports(){
   if(cfg.enabled.steam)steamChanged_();
   if(cfg.enabled.facebook)facebookReport_();
   if(cfg.enabled.itch){const current=itchCollect_();if(!oldItch_())storeItch_(current.snapshot);}
-  const plan=[['steam','sendMonthlySteamReport',2],['facebook','sendMonthlyFacebookReport',4],['itch','sendMonthlyItchReport',1],['x','sendMonthlyXReport',3]];
+  const plan=[['steam','sendMonthlySteamReport',25],['facebook','sendMonthlyFacebookReport',25],['itch','sendMonthlyItchReport',25],['x','sendMonthlyXReport',25]];
   const existing=ScriptApp.getProjectTriggers();
   for(const [key,handler,day] of plan){if(cfg.enabled[key]&&!existing.some(t=>t.getHandlerFunction()===handler))ScriptApp.newTrigger(handler).timeBased().onMonthDay(day).atHour(11).inTimezone(cfg.tz).create();}
   console.log('Monthly report triggers ready (configured sources only).');

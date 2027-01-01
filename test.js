@@ -23,7 +23,7 @@ const context={Date:FakeDate,console,PropertiesService:{getScriptProperties:()=>
  else if(url.hostname==='api.gumroad.com'&&url.pathname.endsWith('/sales/summary'))data={success:true,currency:'usd',from:url.searchParams.get('from'),to:url.searchParams.get('to'),gross_cents:2400,refunded_cents:400,net_cents:2000,units:3,refunded_units:1,breakdown:[{label:'Demo',net_cents:2000}]};
  else if(url.hostname==='api.gumroad.com'&&url.pathname.endsWith('/payouts'))data=url.searchParams.has('page_key')?{success:true,payouts:[{id:'b',created_at:'2026-01-22T01:00:00Z',amount:'7.00',currency:'usd',status:'processing'}]}:{success:true,payouts:[{id:'a',created_at:'2026-01-15T01:00:00Z',processed_at:'2026-01-16T01:00:00Z',amount:'12.00',currency:'usd',status:'completed',bank_account_visual:'DO_NOT_PRINT'}],next_page_key:'p2'};
  else if(url.hostname==='oauth2.googleapis.com')data={access_token:'fixture'};
- else if(url.hostname==='youtubeanalytics.googleapis.com')data={columnHeaders:[{name:'estimatedRevenue'},{name:'estimatedAdRevenue'}],rows:[[13.25,11.5]]};
+ else if(url.hostname==='youtubeanalytics.googleapis.com')data=url.searchParams.get('dimensions')==='country'?{columnHeaders:[{name:'country'},{name:'estimatedRevenue'}],rows:[['US',8],['TH',4],['JP',1.25]]}:{columnHeaders:[{name:'estimatedRevenue'},{name:'estimatedAdRevenue'}],rows:[[13.25,11.5]]};
  else throw Error('Unexpected fixture request');
  return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(data)};}}};
 vm.createContext(context);vm.runInContext(fs.readFileSync('Code.gs','utf8'),context);
@@ -55,6 +55,6 @@ console.log('Optional social integrations: disabled defaults, Instagram, Deviant
 vm.runInContext(fs.readFileSync('RevenuePlatforms.gs','utf8'),context);
 const noRev=requests.length;run('testOptionalRevenueReports()');run('installOptionalRevenueReports()');assert.equal(requests.length,noRev);assert.equal(triggers.length,5);
 for(const [k,v] of Object.entries({GUMROAD_ACCESS_TOKEN:'fixture',YT_REVENUE_CLIENT_ID:'fixture',YT_REVENUE_CLIENT_SECRET:'fixture',YT_REVENUE_REFRESH_TOKEN:'fixture'}))values.set(k,v);
-const revStart=mail.length;run('testOptionalRevenueReports()');assert.equal(mail.length,revStart+2);assert.match(mail[revStart][2],/Gross sales: USD 24.00/);assert.match(mail[revStart][2],/Completed payouts among these records: USD 12.00/);assert.doesNotMatch(mail[revStart][2],/DO_NOT_PRINT/);assert.match(mail[revStart+1][2],/Estimated total revenue: USD 13.25/);
+const revStart=mail.length;run('testOptionalRevenueReports()');assert.equal(mail.length,revStart+2);assert.match(mail[revStart][2],/Gross sales: USD 24.00/);assert.match(mail[revStart][2],/Completed payouts among these records: USD 12.00/);assert.doesNotMatch(mail[revStart][2],/DO_NOT_PRINT/);assert.match(mail[revStart+1][2],/Estimated total revenue: USD 13.25/);assert.match(mail[revStart+1][2],/US: USD 8.00/);assert.match(mail[revStart+1][2],/TH: USD 4.00/);
 run('installOptionalRevenueReports()');run('installOptionalRevenueReports()');assert.equal(triggers.length,6);run('sendMonthlyOptionalRevenueReports()');const revRequests=requests.length;run('sendMonthlyOptionalRevenueReports()');assert.equal(requests.length,revRequests);
 console.log('Optional Gumroad and YouTube revenue: disabled defaults, sales summary, payout pagination and privacy, revenue and deduplication passed.');
