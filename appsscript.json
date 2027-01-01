@@ -16,6 +16,9 @@
     "https://www.deviantart.com/oauth2/token",
     "https://www.deviantart.com/api/v1/oauth2/user/profile/",
     "https://www.googleapis.com/youtube/v3/",
-    "https://public.api.bsky.app/xrpc/"
+    "https://public.api.bsky.app/xrpc/",
+    "https://api.gumroad.com/v2/",
+    "https://oauth2.googleapis.com/token",
+    "https://youtubeanalytics.googleapis.com/v2/"
   ]
 }

@@ -13,9 +13,9 @@ A private, self-hosted Google Apps Script template for indie creators. Get recur
 
 Actual payout receipts, historical itch.io monthly earnings, and traffic referrers are **not** magically available through these endpoints. Steam Traffic Breakdown and itch.io [Analytics](https://itch.io/dashboard/analytics) are useful manual sources. BOOTH payouts can be read from the shop's payout notice email, or the [sales portal](https://manage.booth.pm/sales); BOOTH, Patreon, DuskPlay and Unity Asset Store do not have integrations in this template. No Gmail inbox read permission is requested.
 
-## Setup (v0.2 beta)
+## Setup (v0.3 beta)
 
-1. Create a new **private** Apps Script project at https://script.google.com/home. Do not use the template as a publicly deployed web app. In the editor, replace the default Code.gs with the contents of this repository's Code.gs. Create an additional script file named SocialPlatforms.gs and paste the matching file from this repository.
+1. Create a new **private** Apps Script project at https://script.google.com/home. Do not use the template as a publicly deployed web app. In the editor, replace the default Code.gs with the contents of this repository's Code.gs. Create an additional script file named SocialPlatforms.gs and paste the matching file from this repository. Create another script file named `RevenuePlatforms.gs` for optional Gumroad and YouTube revenue reports.
 2. In Project Settings enable **Show appsscript.json manifest file in editor** and replace its contents with the included appsscript.json. Save.
 3. In Project Settings → Script Properties, add the settings below. Only configure platforms you actually use. Never commit keys in code or send them through chat.
 4. In the editor select and run each applicable test function (**testSteamReport**, **testFacebookReport**, **testItchReport**, **testXReport** only after enabling paid X API). When asked to authorize Google services, review the scopes. Check your email for a clearly labeled real-data test.
@@ -38,6 +38,25 @@ Actual payout receipts, historical itch.io monthly earnings, and traffic referre
 
 Never share the project after configuring it. Your private script properties hold credentials; your email body contains reporting data. No credentials or real account identifiers are included here. The template stores only minimal itch.io cumulative metrics for comparison. Do not paste keys into GitHub issues, logs, or public screenshots. Tokens may expire and platform APIs may change; inspect Apps Script Executions on errors and update keys yourself.
 
+## Where to obtain credentials
+
+Use the official account and developer pages below. Some links require sign-in. Create credentials using the account that owns the storefront or channel, and store them only in Apps Script → Project Settings → Script Properties.
+
+| Platform | Credential setup / official links | Required access |
+| --- | --- | --- |
+| Steam | [Steamworks Financial API groups](https://partner.steamgames.com/pub/groups/) · [Financial API documentation](https://partner.steamgames.com/doc/webapi/IPartnerFinancialsService) | Financial API Group key with access to the relevant games. |
+| Facebook Pages | [Meta developer apps](https://developers.facebook.com/apps/) · [Graph API Explorer](https://developers.facebook.com/tools/explorer/) · [Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/) | `pages_show_list`, `pages_read_engagement`, `read_insights`; select your Page. |
+| Instagram | [Meta developer apps](https://developers.facebook.com/apps/) · [Instagram Insights setup](https://developers.facebook.com/documentation/instagram-platform/insights) | Professional account and mode-specific insights permissions listed below. |
+| itch.io | [Account API Keys](https://itch.io/user/settings/api-keys) | Own account key; script only reads account and game statistics. |
+| X | [X Developer Console](https://console.x.com/) · [API pricing](https://docs.x.com/x-api/getting-started/pricing) | Bearer token, public read access; explicitly opt into billed API reads. |
+| DeviantArt | [Register an application](https://www.deviantart.com/developers/register) · [OAuth documentation](https://deviantart.readme.io/docs/authentication) | Client ID and secret, client credentials grant. |
+| YouTube public statistics | [Google Cloud credentials](https://console.cloud.google.com/apis/credentials) · [Enable YouTube Data API](https://console.cloud.google.com/apis/library/youtube.googleapis.com) | API key restricted to YouTube Data API v3. |
+| YouTube revenue | [Google Cloud OAuth credentials](https://console.cloud.google.com/apis/credentials) · [Enable YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeAnalytics.googleapis.com) · [Authorization instructions](https://developers.google.com/youtube/reporting/guides/authorization) · [OAuth Playground](https://developers.google.com/oauthplayground/) | Own OAuth client credentials and refresh token with `yt-analytics-monetary.readonly`; use offline access, not an API key. OAuth apps in testing can have short-lived refresh tokens. |
+| Gumroad | [Advanced settings](https://gumroad.com/settings/advanced) · [API documentation](https://gumroad.com/api) · [Authorized applications](https://gumroad.com/settings/authorized_applications) | Register an app and create an access token; grant `view_sales` and `view_payouts` where configurable. |
+| Bluesky | [Bluesky](https://bsky.app/) | Public handle only, no credentials. |
+
+Only configure the features you actually use. Never commit keys, put API tokens in links, or share a configured project. Public dashboards and APIs can have different definitions and billing.
+
 ## Optional promotion channels (v0.2)
 
 These sources have separate settings and a separate installer. Leave properties absent to skip them. After configuring a supported source, run `testOptionalSocialReports`, then `installOptionalSocialReports` to schedule day 5 at 11:00–12:00. Do not share credentials. No extra Google OAuth scopes are needed.
@@ -52,6 +71,17 @@ These sources have separate settings and a separate installer. Leave properties 
 | DLsite | No verified public seller analytics API. | Use official creator reporting tools; no private endpoints or scraping. |
 
 Optional integrations have mock coverage only until you supply your own credentials. All reported values are clearly labeled as monthly or snapshot data. Missing metrics are unavailable, not zero. API limits, access and token expiration may vary.
+
+## Optional revenue integrations (v0.3)
+
+Configure only the sources you use. Run `testOptionalRevenueReports`, then `installOptionalRevenueReports` to schedule a report on day 7, after month-end reporting latency. No trigger or network call occurs when credentials are absent.
+
+| Source | Settings | Report |
+| --- | --- | --- |
+| [Gumroad API](https://gumroad.com/api) | `GUMROAD_ACCESS_TOKEN` with read-only `view_sales` and `view_payouts` permissions | Gross sales, refunds, after-refund sales, per-product breakdown, payout records and status; cash and sales are distinct. |
+| [YouTube Analytics API](https://developers.google.com/youtube/analytics/reference/reports/query) | `YT_REVENUE_CLIENT_ID`, `YT_REVENUE_CLIENT_SECRET`, `YT_REVENUE_REFRESH_TOKEN`; optional `YT_REVENUE_CHANNEL_ID`, `YT_REVENUE_CURRENCY` (USD) | Prior calendar month's estimated total/ad revenue, not confirmed AdSense payments. Use OAuth with `https://www.googleapis.com/auth/yt-analytics-monetary.readonly` and offline access. Enable the YouTube Analytics API in your Google Cloud project; obtain your own refresh token via an approved OAuth flow. Do not share or commit credentials. |
+
+Gumroad uses the official aggregate sales summary and payout endpoints, with no customer email or bank destination data in the report. Sales after refunds are not cash received and do not subtract all deductions; completed payouts are platform status and scoped to records created in that reporting month. If a scope is missing, that section is unavailable. YouTube revenue requires a monetized channel and authorization from its owner; recent estimates may lag or change. Optional modules are mock-tested; live requests require your own token.
 
 ## Data limitations
 
