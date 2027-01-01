@@ -1,0 +1,54 @@
+# Creator Reports Mailer
+
+A private, self-hosted Google Apps Script template for indie creators. Get recurring email reports from your own Steamworks, Facebook Page Insights, itch.io and optionally X accounts, with no third-party analytics server. The project runs on **your** Google account, uses credentials you configure, and sends reports to an email address you select. This is a downloadable template, not a hosted service or Marketplace app.
+
+## Features
+
+| Source | Report |
+| --- | --- |
+| Steamworks Financial API | Previous complete month, net USD sales before revenue share, net packages, per-app breakdown, top 3 country codes, explicitly labeled share estimate and optional estimate of carryover/shortfall to $100. |
+| Meta Page Insights | Monthly views, prior-month comparison, unique audience over last 28 days, current followers and likes. |
+| X (optional, paid API) | Previous UTC month's published posts, current followers, cumulative impressions and engagement, top 3 posts. Disabled by default. |
+| itch.io | Cumulative project earnings, views, downloads and purchases, plus changes between privately saved monthly snapshots. |
+
+Actual payout receipts, historical itch.io monthly earnings, and traffic referrers are **not** magically available through these endpoints. Steam Traffic Breakdown and itch.io [Analytics](https://itch.io/dashboard/analytics) are useful manual sources. BOOTH payouts can be read from the shop's payout notice email, or the [sales portal](https://manage.booth.pm/sales); BOOTH, Patreon, DuskPlay and Unity Asset Store do not have integrations in this template. No Gmail inbox read permission is requested.
+
+## Setup (v0.1 beta)
+
+1. Create a new **private** Apps Script project at https://script.google.com/home. Do not use the template as a publicly deployed web app. In the editor, replace the default Code.gs with the contents of this repository's Code.gs.
+2. In Project Settings enable **Show appsscript.json manifest file in editor** and replace its contents with the included appsscript.json. Save.
+3. In Project Settings → Script Properties, add the settings below. Only configure platforms you actually use. Never commit keys in code or send them through chat.
+4. In the editor select and run each applicable test function (**testSteamReport**, **testFacebookReport**, **testItchReport**, **testXReport** only after enabling paid X API). When asked to authorize Google services, review the scopes. Check your email for a clearly labeled real-data test.
+5. Run **installMonthlyReports** once. It creates daily-window monthly triggers: Steam day 2, Facebook day 4, itch.io day 1, optional X day 3 at 11:00–12:00 in REPORT_TIMEZONE. Confirm the trigger list. The first itch test creates a baseline, so the next month shows snapshot changes. No computer needs to remain on.
+6. To stop reports, delete the corresponding time trigger in Apps Script and revoke the platform key if no longer needed. To change a schedule, edit the trigger in Apps Script. To replace a key, update Script Properties; do not publish your configured project.
+
+| Script property | Value |
+| --- | --- |
+| REPORT_EMAIL | Your own recipient email (required). |
+| REPORT_TIMEZONE | IANA timezone, e.g. UTC or Asia/Bangkok. |
+| STEAM_FINANCIAL_API_KEY | Financial API Group key from [Steamworks Manage Groups](https://partner.steamgames.com/pub/groups/). Ordinary consumer keys are not enough. |
+| STEAM_REVENUE_SHARE_PCT | Your contractual share; default 70% is only an estimate. |
+| STEAM_CARRYOVER_START_MONTH | Optional YYYY-MM: first unpaid month, if known. No automatic assumption about payments; remove/update after payouts. |
+| FB_PAGE_ID | Numeric Page ID which you own/manage. |
+| FB_PAGE_TOKEN | Page token with read_insights, pages_read_engagement, pages_show_list as needed. Use [Graph API Explorer](https://developers.facebook.com/tools/explorer/) and confirm expiry with the [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/). A user token is exchanged in memory for the selected Page if required; long-lived tokens should be preferred. |
+| X_ENABLE_PAID_API | Optional; set to `true` only if you accept billed API reads. Blank or false disables X. |
+| X_BEARER_TOKEN | Optional X API v2 Bearer Token from your [Developer Console](https://console.x.com/). Leave absent until ready. |
+| X_USERNAME | Your own account handle, without @. |
+| ITCH_API_KEY | Your own [itch.io account API key](https://itch.io/user/settings/api-keys). The API key is unscoped; this script only performs read requests to /profile and /profile/games. |
+
+Never share the project after configuring it. Your private script properties hold credentials; your email body contains reporting data. No credentials or real account identifiers are included here. The template stores only minimal itch.io cumulative metrics for comparison. Do not paste keys into GitHub issues, logs, or public screenshots. Tokens may expire and platform APIs may change; inspect Apps Script Executions on errors and update keys yourself.
+
+## Data limitations
+
+- X is optional and disabled by default. No X requests or scheduled trigger unless explicitly enabled and a token is set. X uses [pay-per-use API billing](https://docs.x.com/x-api/getting-started/pricing); check credit spending limits before enabling. Each report reads at most 500 posts and indicates truncation. Post metrics are cumulative at retrieval for posts published in the previous UTC month, not total monthly account impressions, link clicks or unique reach. Current followers are a snapshot. Public data only; no posts are created.
+
+- Steam net revenue estimates are not official final payments, cash received or tax guidance. Payout threshold is modeled at US$100, and carryover is only estimated from the month you specify. Package counts may include bundles and DLC; not unique customers.
+- Facebook views are impressions/events, not unique users. The 28-day unique count is separate from full-month views. Page identity is validated; if data is incomplete the report fails rather than inventing zeros. Standard Meta developer access may be limited to Pages you manage.
+- itch.io API totals are cumulative. Differences are measured between dated snapshots, not the official monthly ledger. Missing earnings are unavailable, not zero. Other currencies are listed separately. Projects outside the account's own itch.io URL (custom domains or collaborators) are excluded.
+- This public template has **mock tests**, not a guarantee of a successful connection with every account. Test your own setup before relying on it. It does not advertise products, change content, request payouts, or write to any store.
+
+## Testing
+
+With Node.js, run `node test.js` in this repository. No real network calls or credentials are needed. The Apps Script platform itself is exercised by the individual live test functions above.
+
+Unofficial community template, not affiliated with Valve, Meta, Google or itch.io.
