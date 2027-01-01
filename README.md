@@ -13,9 +13,9 @@ A private, self-hosted Google Apps Script template for indie creators. Get recur
 
 Actual payout receipts, historical itch.io monthly earnings, and traffic referrers are **not** magically available through these endpoints. Steam Traffic Breakdown and itch.io [Analytics](https://itch.io/dashboard/analytics) are useful manual sources. BOOTH payouts can be read from the shop's payout notice email, or the [sales portal](https://manage.booth.pm/sales); BOOTH, Patreon, DuskPlay and Unity Asset Store do not have integrations in this template. No Gmail inbox read permission is requested.
 
-## Setup (v0.1 beta)
+## Setup (v0.2 beta)
 
-1. Create a new **private** Apps Script project at https://script.google.com/home. Do not use the template as a publicly deployed web app. In the editor, replace the default Code.gs with the contents of this repository's Code.gs.
+1. Create a new **private** Apps Script project at https://script.google.com/home. Do not use the template as a publicly deployed web app. In the editor, replace the default Code.gs with the contents of this repository's Code.gs. Create an additional script file named SocialPlatforms.gs and paste the matching file from this repository.
 2. In Project Settings enable **Show appsscript.json manifest file in editor** and replace its contents with the included appsscript.json. Save.
 3. In Project Settings → Script Properties, add the settings below. Only configure platforms you actually use. Never commit keys in code or send them through chat.
 4. In the editor select and run each applicable test function (**testSteamReport**, **testFacebookReport**, **testItchReport**, **testXReport** only after enabling paid X API). When asked to authorize Google services, review the scopes. Check your email for a clearly labeled real-data test.
@@ -37,6 +37,21 @@ Actual payout receipts, historical itch.io monthly earnings, and traffic referre
 | ITCH_API_KEY | Your own [itch.io account API key](https://itch.io/user/settings/api-keys). The API key is unscoped; this script only performs read requests to /profile and /profile/games. |
 
 Never share the project after configuring it. Your private script properties hold credentials; your email body contains reporting data. No credentials or real account identifiers are included here. The template stores only minimal itch.io cumulative metrics for comparison. Do not paste keys into GitHub issues, logs, or public screenshots. Tokens may expire and platform APIs may change; inspect Apps Script Executions on errors and update keys yourself.
+
+## Optional promotion channels (v0.2)
+
+These sources have separate settings and a separate installer. Leave properties absent to skip them. After configuring a supported source, run `testOptionalSocialReports`, then `installOptionalSocialReports` to schedule day 5 at 11:00–12:00. Do not share credentials. No extra Google OAuth scopes are needed.
+
+| Channel | Settings | Data |
+| --- | --- | --- |
+| [Instagram](https://developers.facebook.com/documentation/instagram-platform/insights) | `IG_ACCOUNT_ID`, `IG_ACCESS_TOKEN`, optional `IG_LOGIN_MODE=instagram` (otherwise Facebook login) | Professional account prior UTC month views, reach, profile visits, interactions, current followers. Permissions: Instagram login `instagram_business_basic`, `instagram_business_manage_insights`; Facebook login `instagram_basic`, `instagram_manage_insights`, `pages_read_engagement`. |
+| [DeviantArt](https://deviantart.readme.io/reference/user_profile) | `DA_CLIENT_ID`, `DA_CLIENT_SECRET`, `DA_USERNAME` | Public profile stats snapshot; client credentials flow; no private analytics or earnings. |
+| [YouTube](https://developers.google.com/youtube/data/reference/rest/v3/channels/list) | `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID` | Public subscriber count, cumulative views, public video count. |
+| [Bluesky](https://github.com/bluesky-social/bsky-docs/blob/main/docs/advanced-guides/api-directory.mdx) | `BLUESKY_HANDLE` (no API key required) | Public follower, following, and post counts. |
+| [pixiv](https://www.pixiv.help/hc/en-us/articles/54499251340825-What-are-Access-Analytics) | Not supported by verified public creator analytics API. | Access Analytics is a Premium dashboard feature. |
+| DLsite | No verified public seller analytics API. | Use official creator reporting tools; no private endpoints or scraping. |
+
+Optional integrations have mock coverage only until you supply your own credentials. All reported values are clearly labeled as monthly or snapshot data. Missing metrics are unavailable, not zero. API limits, access and token expiration may vary.
 
 ## Data limitations
 

@@ -11,6 +11,11 @@
     "https://partner.steam-api.com/",
     "https://graph.facebook.com/",
     "https://api.itch.io/",
-    "https://api.x.com/"
+    "https://api.x.com/",
+    "https://graph.instagram.com/",
+    "https://www.deviantart.com/oauth2/token",
+    "https://www.deviantart.com/api/v1/oauth2/user/profile/",
+    "https://www.googleapis.com/youtube/v3/",
+    "https://public.api.bsky.app/xrpc/"
   ]
 }

@@ -14,6 +14,12 @@ const context={Date:FakeDate,console,PropertiesService:{getScriptProperties:()=>
  else if(url.pathname==='/profile/games')data={games:[{id:3,title:'Example',url:'https://demo.itch.io/demo',views_count:100,downloads_count:20,purchases_count:2,earnings:[{currency:'USD',amount:500,amount_formatted:'$5.00'}]},{id:4,title:'Not owned',url:'https://other.itch.io/x'}]};
  else if(url.hostname==='api.x.com'&&url.pathname.includes('/by/username/'))data={data:{id:'123',username:'demo',public_metrics:{followers_count:200}}};
  else if(url.hostname==='api.x.com'&&url.pathname.endsWith('/tweets')){const second=url.searchParams.has('pagination_token');data={data:[{id:second?'777':'888',created_at:'2026-01-12T00:00:00.000Z',public_metrics:{impression_count:second?3:7,like_count:1,retweet_count:0,reply_count:0,quote_count:0}}],meta:second?{}:{next_token:'p2'}};}
+ else if(url.hostname==='graph.instagram.com'&&url.pathname.endsWith('/insights'))data={data:[{name:'views',total_value:{value:55}},{name:'reach',total_value:{value:20}}]};
+ else if(url.hostname==='graph.instagram.com')data={id:'456',username:'demo',followers_count:20,media_count:5};
+ else if(url.hostname==='www.deviantart.com'&&url.pathname==='/oauth2/token')data={access_token:'fixture'};
+ else if(url.hostname==='www.deviantart.com')data={user:{username:'demo',stats:{watchers:30,pageviews:50}}};
+ else if(url.hostname==='www.googleapis.com')data={items:[{id:'UCabcdefghijklmnopqrstuv',snippet:{title:'Demo'},statistics:{subscriberCount:'100',viewCount:'2000',videoCount:'5'}}]};
+ else if(url.hostname==='public.api.bsky.app')data={handle:'demo.bsky.social',followersCount:12,followsCount:4,postsCount:5};
  else throw Error('Unexpected fixture request');
  return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(data)};}}};
 vm.createContext(context);vm.runInContext(fs.readFileSync('Code.gs','utf8'),context);
@@ -34,3 +40,10 @@ values.set('X_ENABLE_PAID_API','true');run('testXReport()');assert.match(mail.at
 run('installMonthlyReports()');run('installMonthlyReports()');assert.equal(triggers.length,4);run('sendMonthlyXReport()');const xCalls=requests.length;run('sendMonthlyXReport()');assert.equal(requests.length,xCalls);
 console.log('X opt-in, pagination, totals and deduplication passed.');
 console.log('All mock checks passed: month boundaries, Steam pagination and top country, Facebook totals, itch account filtering and baseline, trigger idempotence, send deduplication.');
+
+vm.runInContext(fs.readFileSync('SocialPlatforms.gs','utf8'),context);
+const beforeSocial=requests.length;run('testOptionalSocialReports()');run('installOptionalSocialReports()');assert.equal(requests.length,beforeSocial);assert.equal(triggers.length,4);
+for(const [k,v] of Object.entries({IG_ACCOUNT_ID:'456',IG_ACCESS_TOKEN:'fixture',IG_LOGIN_MODE:'instagram',DA_CLIENT_ID:'100',DA_CLIENT_SECRET:'fixture',DA_USERNAME:'demo',YOUTUBE_API_KEY:'fixture',YOUTUBE_CHANNEL_ID:'UCabcdefghijklmnopqrstuv',BLUESKY_HANDLE:'demo.bsky.social'}))values.set(k,v);
+const beforeMail=mail.length;run('testOptionalSocialReports()');assert.equal(mail.length,beforeMail+4);assert.match(mail[beforeMail][2],/views: 55/);assert.match(mail[beforeMail+1][2],/watchers: 30/);assert.match(mail[beforeMail+2][2],/Cumulative channel views: 2000/);assert.match(mail[beforeMail+3][2],/Current followers: 12/);
+run('installOptionalSocialReports()');run('installOptionalSocialReports()');assert.equal(triggers.length,5);run('sendMonthlyOptionalSocialReports()');const afterSocial=requests.length;run('sendMonthlyOptionalSocialReports()');assert.equal(requests.length,afterSocial);
+console.log('Optional social integrations: disabled defaults, Instagram, DeviantArt, YouTube, Bluesky, scheduling and dedupe passed.');
